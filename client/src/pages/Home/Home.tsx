@@ -1,6 +1,8 @@
 import AboutSection from '../../components/common/AboutSection'
 import HowItWorks from '../../components/common/HowItWorks'
-
+import CoreFeatures from "../../components/common/CoreFeatures";
+import ImpactStats from "../../components/common/ImpactStats";
+import Footer from "../../components/common/Footer";
 
 import {
   ArrowRight,
@@ -224,7 +226,10 @@ function Home() {
       </section>
      
       <AboutSection/>
+      <CoreFeatures />
+      <ImpactStats />
       <HowItWorks/>
+      <Footer />
 
     </div>
   )
