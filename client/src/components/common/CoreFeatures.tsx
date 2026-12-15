@@ -6,7 +6,14 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-const features = [
+
+interface Feature {
+  id: number;
+  title: string;
+  description: string;
+  icon: React.ElementType;
+}
+const features: Feature[] = [
   {
     id: 1,
     title: "Smart Issue Reporting",
