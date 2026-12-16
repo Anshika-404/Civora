@@ -1,0 +1,32 @@
+require("dotenv").config();
+
+const connectDB = require("./config/db");
+
+const express = require("express");
+const complaintRoutes = require("./routes/complaintRoutes");
+
+const app = express();
+app.use(express.json());
+app.use("/complaints", complaintRoutes);
+
+
+
+// Home route
+app.get("/", (req, res) => {
+  res.send("Welcome to Civora Backend!");
+});
+
+// About route
+app.get("/about", (req, res) => {
+  res.send("Civora is a community-driven civic issue platform.");
+});
+
+// Start server
+const PORT = process.env.PORT || 5000;
+
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Civora server running on port ${PORT}`);
+  });
+});
+
