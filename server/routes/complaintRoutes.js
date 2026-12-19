@@ -10,14 +10,16 @@ const {
   deleteComplaint
 } = require("../controllers/complaintController");
 
+const authMiddleware = require("../middleware/authMiddleware");
+
 router.get("/", getComplaints);
 
-router.post("/", createComplaint);
+router.post("/", authMiddleware, createComplaint);
 
 router.get("/:id", getComplaintById);
 
-router.put("/:id", updateComplaint);
+router.put("/:id", authMiddleware, updateComplaint);
 
-router.delete("/:id", deleteComplaint);
+router.delete("/:id", authMiddleware, deleteComplaint);
 
 module.exports = router;

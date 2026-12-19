@@ -4,10 +4,12 @@ const connectDB = require("./config/db");
 
 const express = require("express");
 const complaintRoutes = require("./routes/complaintRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 app.use(express.json());
 app.use("/complaints", complaintRoutes);
+app.use("/auth", authRoutes);
 
 
 

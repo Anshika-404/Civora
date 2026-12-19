@@ -4,7 +4,10 @@ const Complaint = require("../models/Complaint");
 const createComplaint = async (req, res) => {
 
   try {
-    const complaint = await Complaint.create(req.body);
+    const complaint = await Complaint.create({
+      ...req.body,
+      reportedBy: req.user.id,
+    });
 
     res.status(201).json({
       message: "Complaint created successfully!",
@@ -72,22 +75,31 @@ const getComplaintById = async (req, res) => {
 // Update a complaint
 const updateComplaint = async (req, res) => {
   try {
-    const complaintId = req.params.id;
+    // Find the complaint
+    const complaint = await Complaint.findById(req.params.id);
 
+    if (!complaint) {
+      return res.status(404).json({
+        message: "Complaint not found!",
+      });
+    }
+
+    // Check complaint ownership
+    if (complaint.reportedBy.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "You are not allowed to update this complaint!",
+      });
+    }
+
+    // Update complaint
     const updatedComplaint = await Complaint.findByIdAndUpdate(
-      complaintId,
+      req.params.id,
       req.body,
       {
         returnDocument: "after",
         runValidators: true,
       }
     );
-
-    if (!updatedComplaint) {
-      return res.status(404).json({
-        message: "Complaint not found!",
-      });
-    }
 
     res.status(200).json({
       message: "Complaint updated successfully!",
@@ -102,7 +114,7 @@ const updateComplaint = async (req, res) => {
     }
 
     res.status(500).json({
-      message: "Failed to update complaint",
+      message: "Failed to update complaint!",
       error: error.message,
     });
   }
@@ -112,19 +124,27 @@ const updateComplaint = async (req, res) => {
 // Delete a complaint
 const deleteComplaint = async (req, res) => {
   try {
-    const complaintId = req.params.id;
+    // Find the complaint
+    const complaint = await Complaint.findById(req.params.id);
 
-    const deletedComplaint = await Complaint.findByIdAndDelete(complaintId);
-
-    if (!deletedComplaint) {
+    if (!complaint) {
       return res.status(404).json({
         message: "Complaint not found!",
       });
     }
 
+    // Check complaint ownership
+    if (complaint.reportedBy.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "You are not allowed to delete this complaint!",
+      });
+    }
+
+    // Delete complaint
+    await Complaint.findByIdAndDelete(req.params.id);
+
     res.status(200).json({
       message: "Complaint deleted successfully!",
-      data: deletedComplaint,
     });
 
   } catch (error) {
@@ -135,12 +155,11 @@ const deleteComplaint = async (req, res) => {
     }
 
     res.status(500).json({
-      message: "Failed to delete complaint",
+      message: "Failed to delete complaint!",
       error: error.message,
     });
   }
 };
-
 module.exports = {
   getComplaints,
   createComplaint,

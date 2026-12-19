@@ -25,6 +25,12 @@ const complaintSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+
+  reportedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  required: true,
+},
 });
 
 const Complaint = mongoose.model("Complaint", complaintSchema);
