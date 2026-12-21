@@ -12,9 +12,28 @@ const {
 
 const authMiddleware = require("../middleware/authMiddleware");
 
+const upload = require("../middleware/uploadMiddleware");
+
+const handleUpload = (req, res, next) => {
+  upload.array("images", 5)(req, res, (error) => {
+    if (error) {
+      return res.status(400).json({
+        message: error.message,
+      });
+    }
+
+    next();
+  });
+};
+
 router.get("/", getComplaints);
 
-router.post("/", authMiddleware, createComplaint);
+router.post(
+  "/",
+  authMiddleware,
+  handleUpload,
+  createComplaint
+);
 
 router.get("/:id", getComplaintById);
 

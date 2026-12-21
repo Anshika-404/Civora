@@ -31,6 +31,11 @@ const complaintSchema = new mongoose.Schema({
   ref: "User",
   required: true,
 },
+
+images: {
+  type: [String],
+  default: [],
+},
 });
 
 const Complaint = mongoose.model("Complaint", complaintSchema);

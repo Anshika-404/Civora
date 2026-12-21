@@ -1,21 +1,41 @@
 const Complaint = require("../models/Complaint");
 
-// Create a complaint
 const createComplaint = async (req, res) => {
-
   try {
-    const complaint = await Complaint.create({
-      ...req.body,
+    const { title, description, category } = req.body;
+
+    // Basic validation
+    if (
+      !title?.trim() ||
+      !description?.trim() ||
+      !category?.trim()
+    ) {
+      return res.status(400).json({
+        message: "Title, description and category are required!",
+      });
+    }
+
+    // Get uploaded image URLs from Cloudinary
+    const imageUrls = req.files
+      ? req.files.map((file) => file.path)
+      : [];
+
+    // Create complaint
+    const newComplaint = await Complaint.create({
+      title,
+      description,
+      category,
+      images: imageUrls,
       reportedBy: req.user.id,
     });
 
     res.status(201).json({
       message: "Complaint created successfully!",
-      data: complaint,
+      data: newComplaint,
     });
   } catch (error) {
     res.status(500).json({
-      message: "Failed to create complaint",
+      message: "Failed to create complaint!",
       error: error.message,
     });
   }
