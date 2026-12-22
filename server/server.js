@@ -7,6 +7,7 @@ const complaintRoutes = require("./routes/complaintRoutes");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const authorityRoutes = require("./routes/authorityRoutes");
+const commentRoutes = require("./routes/commentRoutes");
 
 const app = express();
 app.use(express.json());
@@ -14,6 +15,7 @@ app.use("/complaints", complaintRoutes);
 app.use("/auth", authRoutes);
 app.use("/admin", adminRoutes);
 app.use("/authority", authorityRoutes);
+app.use("/comments", commentRoutes);
 
 
 

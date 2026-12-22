@@ -238,10 +238,56 @@ const deleteComplaint = async (req, res) => {
     });
   }
 };
+
+const toggleUpvote = async (req, res) => {
+  try {
+    const complaint = await Complaint.findById(req.params.id);
+
+    if (!complaint) {
+      return res.status(404).json({
+        message: "Complaint not found!",
+      });
+    }
+
+    const userId = req.user.id;
+
+    const alreadyUpvoted = complaint.upvotedBy.some(
+      (id) => id.toString() === userId
+    );
+
+    if (alreadyUpvoted) {
+      complaint.upvotedBy = complaint.upvotedBy.filter(
+        (id) => id.toString() !== userId
+      );
+
+      complaint.upvotes -= 1;
+    } else {
+      complaint.upvotedBy.push(userId);
+      complaint.upvotes += 1;
+    }
+
+    await complaint.save();
+
+    res.status(200).json({
+      message: alreadyUpvoted
+        ? "Upvote removed successfully!"
+        : "Complaint upvoted successfully!",
+      upvotes: complaint.upvotes,
+      upvotedBy: complaint.upvotedBy,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to toggle upvote!",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getComplaints,
   createComplaint,
   getComplaintById,
   updateComplaint,
   deleteComplaint,
+  toggleUpvote,
 };

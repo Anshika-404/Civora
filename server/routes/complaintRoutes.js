@@ -7,7 +7,8 @@ const {
   createComplaint,
   getComplaintById,
   updateComplaint,
-  deleteComplaint
+  deleteComplaint,
+  toggleUpvote,
 } = require("../controllers/complaintController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -40,5 +41,7 @@ router.get("/:id", getComplaintById);
 router.put("/:id", authMiddleware, updateComplaint);
 
 router.delete("/:id", authMiddleware, deleteComplaint);
+
+router.post("/:id/upvote", authMiddleware, toggleUpvote);
 
 module.exports = router;
