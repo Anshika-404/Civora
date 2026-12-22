@@ -43,18 +43,76 @@ const createComplaint = async (req, res) => {
 
 // Get all complaints
 const getComplaints = async (req, res) => {
-
   try {
-    const complaints = await Complaint.find();
+    // Get filters from URL query parameters
+    const { category, status, search, page, limit } = req.query;
+
+    // Start with an empty filter
+    const filter = {};
+
+    // Apply category filter if provided
+    if (category) {
+      filter.category = category;
+    }
+
+    // Apply status filter if provided
+    if (status) {
+      filter.status = status;
+    }
+    // Apply search filter if provided
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Get sorting option from query parameters
+    const { sort } = req.query;
+
+    // Default sorting: newest first
+    let sortOption = { _id: -1 };
+
+    if (sort === "oldest") {
+      sortOption = { _id: 1 };
+    }
+
+    if (sort === "mostUpvoted") {
+      sortOption = { upvotes: -1, _id: -1 };
+    }
+
+    // Convert query parameters into numbers
+    const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
+
+    const pageSize = Math.min(
+      Math.max(parseInt(limit, 10) || 10, 1),
+      50
+    );
+
+    // Calculate how many documents to skip
+    const skip = (pageNumber - 1) * pageSize;
+
+    // Fetch matching complaints
+    const complaints = await Complaint.find(filter)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(pageSize);
+
+    // Count all matching complaints
+    const total = await Complaint.countDocuments(filter);
 
     res.status(200).json({
-      message: "Complaints fetched successfully!",
-      count: complaints.length,
-      data: complaints,
-    });
+  message: "Complaints fetched successfully!",
+  count: complaints.length,
+  total,
+  currentPage: pageNumber,
+  totalPages: Math.ceil(total / pageSize),
+  data: complaints,
+});
+
   } catch (error) {
     res.status(500).json({
-      message: "Failed to fetch complaints",
+      message: "Failed to fetch complaints!",
       error: error.message,
     });
   }
