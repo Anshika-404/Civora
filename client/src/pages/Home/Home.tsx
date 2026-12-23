@@ -4,6 +4,7 @@ import HowItWorks from '../../components/common/HowItWorks'
 import CoreFeatures from "../../components/common/CoreFeatures";
 import ImpactStats from "../../components/common/ImpactStats";
 import Footer from "../../components/common/Footer";
+import MapView from "../../components/common/MapView";
 
 
 import {
@@ -16,13 +17,13 @@ import {
 
 function Home() {
 
-  
+
   return (
     <>
 
       <div className="min-h-screen bg-[#F8FAF7] text-slate-900">
-       
-       <Navbar />
+
+        <Navbar />
 
         {/* Hero Section */}
         <section id="home" className="px-6 md:px-16 py-20 md:py-28">
@@ -197,8 +198,9 @@ function Home() {
 
         <AboutSection />
         <CoreFeatures />
-        <ImpactStats />
         <HowItWorks />
+        <MapView />
+        <ImpactStats />
         <Footer />
 
       </div>

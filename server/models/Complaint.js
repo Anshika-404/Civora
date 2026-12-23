@@ -43,7 +43,22 @@ images: {
   type: [String],
   default: [],
 },
+
+location: {
+  type: {
+    type: String,
+    enum: ["Point"],
+    default: "Point",
+  },
+  coordinates: {
+    type: [Number],
+    default: undefined,
+  },
+},
+
 });
+
+complaintSchema.index({ location: "2dsphere" });
 
 const Complaint = mongoose.model("Complaint", complaintSchema);
 

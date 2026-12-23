@@ -9,6 +9,7 @@ const {
   updateComplaint,
   deleteComplaint,
   toggleUpvote,
+  getNearbyComplaints,
 } = require("../controllers/complaintController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -35,6 +36,8 @@ router.post(
   handleUpload,
   createComplaint
 );
+
+router.get("/nearby", getNearbyComplaints);
 
 router.get("/:id", getComplaintById);
 

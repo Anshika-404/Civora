@@ -3,6 +3,7 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 
 const express = require("express");
+const cors = require("cors");
 const complaintRoutes = require("./routes/complaintRoutes");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
@@ -10,6 +11,9 @@ const authorityRoutes = require("./routes/authorityRoutes");
 const commentRoutes = require("./routes/commentRoutes");
 
 const app = express();
+app.use(cors({
+  origin: "http://localhost:5173",
+}));
 app.use(express.json());
 app.use("/complaints", complaintRoutes);
 app.use("/auth", authRoutes);

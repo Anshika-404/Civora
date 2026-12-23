@@ -2,7 +2,7 @@ const Complaint = require("../models/Complaint");
 
 const createComplaint = async (req, res) => {
   try {
-    const { title, description, category } = req.body;
+    const { title, description, category, longitude, latitude } = req.body;
 
     // Basic validation
     if (
@@ -13,6 +13,26 @@ const createComplaint = async (req, res) => {
       return res.status(400).json({
         message: "Title, description and category are required!",
       });
+    }
+
+    const hasLocation = longitude !== undefined || latitude !== undefined;
+
+    if (hasLocation) {
+      const lng = Number(longitude);
+      const lat = Number(latitude);
+
+      if (
+        !Number.isFinite(lng) ||
+        !Number.isFinite(lat) ||
+        lng < -180 ||
+        lng > 180 ||
+        lat < -90 ||
+        lat > 90
+      ) {
+        return res.status(400).json({
+          message: "Invalid location coordinates!",
+        });
+      }
     }
 
     // Get uploaded image URLs from Cloudinary
@@ -27,6 +47,13 @@ const createComplaint = async (req, res) => {
       category,
       images: imageUrls,
       reportedBy: req.user.id,
+
+      location: hasLocation
+        ? {
+          type: "Point",
+          coordinates: [Number(longitude), Number(latitude)],
+        }
+        : undefined,
     });
 
     res.status(201).json({
@@ -102,13 +129,13 @@ const getComplaints = async (req, res) => {
     const total = await Complaint.countDocuments(filter);
 
     res.status(200).json({
-  message: "Complaints fetched successfully!",
-  count: complaints.length,
-  total,
-  currentPage: pageNumber,
-  totalPages: Math.ceil(total / pageSize),
-  data: complaints,
-});
+      message: "Complaints fetched successfully!",
+      count: complaints.length,
+      total,
+      currentPage: pageNumber,
+      totalPages: Math.ceil(total / pageSize),
+      data: complaints,
+    });
 
   } catch (error) {
     res.status(500).json({
@@ -283,6 +310,58 @@ const toggleUpvote = async (req, res) => {
   }
 };
 
+// Get complaints near a location
+const getNearbyComplaints = async (req, res) => {
+  try {
+    const { longitude, latitude, maxDistance = 5000 } = req.query;
+
+    const lng = Number(longitude);
+    const lat = Number(latitude);
+    const distance = Number(maxDistance);
+
+    if (
+      longitude === undefined ||
+      latitude === undefined ||
+      !Number.isFinite(lng) ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(distance) ||
+      lng < -180 ||
+      lng > 180 ||
+      lat < -90 ||
+      lat > 90 ||
+      distance <= 0 ||
+      distance > 50000
+    ) {
+      return res.status(400).json({
+        message: "Invalid location or distance!",
+      });
+    }
+
+    const complaints = await Complaint.find({
+      location: {
+        $near: {
+          $geometry: {
+            type: "Point",
+            coordinates: [lng, lat],
+          },
+          $maxDistance: distance,
+        },
+      },
+    });
+
+    res.status(200).json({
+      message: "Nearby complaints fetched successfully!",
+      count: complaints.length,
+      data: complaints,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch nearby complaints!",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getComplaints,
   createComplaint,
@@ -290,4 +369,5 @@ module.exports = {
   updateComplaint,
   deleteComplaint,
   toggleUpvote,
+  getNearbyComplaints,
 };
