@@ -1,5 +1,8 @@
 const Complaint = require("../models/Complaint");
+const findPossibleDuplicates = require("../utils/duplicateDetection");
 
+
+// Create a new complaint
 const createComplaint = async (req, res) => {
   try {
     const { title, description, category, longitude, latitude } = req.body;
@@ -50,14 +53,27 @@ const createComplaint = async (req, res) => {
 
       location: hasLocation
         ? {
-          type: "Point",
-          coordinates: [Number(longitude), Number(latitude)],
-        }
+            type: "Point",
+            coordinates: [Number(longitude), Number(latitude)],
+          }
         : undefined,
     });
 
+    // Check for possible duplicates
+    const duplicates = await findPossibleDuplicates(newComplaint);
+
+    // Mark the new complaint as a duplicate if matches are found
+    if (duplicates.length > 0) {
+      newComplaint.isDuplicate = true;
+      newComplaint.duplicateOf = duplicates[0]._id;
+
+      await newComplaint.save();
+    }
+
     res.status(201).json({
       message: "Complaint created successfully!",
+      isDuplicate: duplicates.length > 0,
+      possibleDuplicates: duplicates,
       data: newComplaint,
     });
   } catch (error) {
@@ -266,6 +282,7 @@ const deleteComplaint = async (req, res) => {
   }
 };
 
+// Toggle upvote for a complaint
 const toggleUpvote = async (req, res) => {
   try {
     const complaint = await Complaint.findById(req.params.id);

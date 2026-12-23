@@ -56,6 +56,17 @@ location: {
   },
 },
 
+isDuplicate: {
+  type: Boolean,
+  default: false,
+},
+
+duplicateOf: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Complaint",
+  default: null,
+},
+
 });
 
 complaintSchema.index({ location: "2dsphere" });
