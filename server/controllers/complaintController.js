@@ -84,6 +84,29 @@ const createComplaint = async (req, res) => {
   }
 };
 
+// Get duplicate complaints for a specific complaint
+const getDuplicateComplaints = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const duplicates = await Complaint.find({
+      duplicateOf: id,
+      isDuplicate: true,
+    }).populate("reportedBy", "name");
+
+    res.status(200).json({
+      message: "Duplicate complaints fetched successfully!",
+      count: duplicates.length,
+      data: duplicates,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch duplicate complaints!",
+      error: error.message,
+    });
+  }
+};
+
 // Get all complaints
 const getComplaints = async (req, res) => {
   try {
@@ -387,4 +410,5 @@ module.exports = {
   deleteComplaint,
   toggleUpvote,
   getNearbyComplaints,
+  getDuplicateComplaints,
 };
