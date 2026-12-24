@@ -402,6 +402,94 @@ const getNearbyComplaints = async (req, res) => {
   }
 };
 
+// Verify complaint resolution by the citizen
+const verifyComplaintResolution = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const complaint = await Complaint.findOne({
+      _id: id,
+      reportedBy: req.user.id,
+    });
+
+    if (!complaint) {
+      return res.status(404).json({
+        message: "Complaint not found or you are not the owner!",
+      });
+    }
+
+    if (complaint.status !== "Resolved") {
+      return res.status(400).json({
+        message: "Only resolved complaints can be verified!",
+      });
+    }
+
+    complaint.isVerifiedByCitizen = true;
+    complaint.verifiedAt = new Date();
+    complaint.status = "Closed";
+
+    await complaint.save();
+
+    res.status(200).json({
+      message: "Complaint resolution verified successfully!",
+      data: complaint,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to verify complaint resolution!",
+      error: error.message,
+    });
+  }
+};
+
+// Reopen a complaint by the citizen
+const reopenComplaint = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reopenReason } = req.body;
+
+    if (!reopenReason || !reopenReason.trim()) {
+      return res.status(400).json({
+        message: "Please provide a reason for reopening!",
+      });
+    }
+
+    const complaint = await Complaint.findOne({
+      _id: id,
+      reportedBy: req.user.id,
+    });
+
+    if (!complaint) {
+      return res.status(404).json({
+        message: "Complaint not found or you are not the owner!",
+      });
+    }
+
+    if (!["Resolved", "Closed"].includes(complaint.status)) {
+      return res.status(400).json({
+        message: "Only resolved or closed complaints can be reopened!",
+      });
+    }
+
+    complaint.status = "Reopened";
+    complaint.reopenReason = reopenReason.trim();
+    complaint.isVerifiedByCitizen = false;
+    complaint.verifiedAt = null;
+
+    await complaint.save();
+
+    res.status(200).json({
+      message: "Complaint reopened successfully!",
+      data: complaint,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to reopen complaint!",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getComplaints,
   createComplaint,
@@ -411,4 +499,6 @@ module.exports = {
   toggleUpvote,
   getNearbyComplaints,
   getDuplicateComplaints,
+  verifyComplaintResolution,
+  reopenComplaint,
 };

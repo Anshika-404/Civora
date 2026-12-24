@@ -67,6 +67,39 @@ duplicateOf: {
   default: null,
 },
 
+assignedDepartment: {
+  type: String,
+  default: null,
+},
+
+assignedTo: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  default: null,
+},
+
+priority: {
+  type: String,
+  enum: ["Low", "Medium", "High", "Critical"],
+  default: "Medium",
+},
+
+
+isVerifiedByCitizen: {
+  type: Boolean,
+  default: false,
+},
+
+verifiedAt: {
+  type: Date,
+  default: null,
+},
+
+reopenReason: {
+  type: String,
+  default: null,
+},
+
 });
 
 complaintSchema.index({ location: "2dsphere" });
