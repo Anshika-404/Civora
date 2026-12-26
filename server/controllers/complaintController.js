@@ -184,6 +184,27 @@ const getComplaints = async (req, res) => {
   }
 };
 
+// Get complaints reported by the logged-in citizen
+const getMyComplaints = async (req, res) => {
+  try {
+    const complaints = await Complaint.find({
+      reportedBy: req.user.id,
+    }).sort({ _id: -1 });
+
+    res.status(200).json({
+      message: "Your complaints fetched successfully!",
+      count: complaints.length,
+      data: complaints,
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch your complaints!",
+      error: error.message,
+    });
+  }
+};
+
 // Get a single complaint
 const getComplaintById = async (req, res) => {
   try {
@@ -491,8 +512,9 @@ const reopenComplaint = async (req, res) => {
 };
 
 module.exports = {
-  getComplaints,
   createComplaint,
+  getComplaints,
+  getMyComplaints,
   getComplaintById,
   updateComplaint,
   deleteComplaint,

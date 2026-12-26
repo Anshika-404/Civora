@@ -15,6 +15,11 @@ const {
   updateDepartment,
   deactivateDepartment,
   activateDepartment,
+  getComplaintsByCategory,
+  getComplaintsByStatus,
+  getComplaintsByPriority,
+  getMonthlyComplaintTrends,
+  getOverallAnalytics,
 } = require("../controllers/adminController");
 
 // Admin Dashboard
@@ -95,6 +100,46 @@ router.patch(
   authMiddleware,
   roleMiddleware("admin"),
   activateDepartment
+);
+
+// Get Complaint Analytics by Category
+router.get(
+  "/analytics/categories",
+  authMiddleware,
+  roleMiddleware("admin"),
+  getComplaintsByCategory
+);
+
+// Complaint Analytics by Status
+router.get(
+  "/analytics/status",
+  authMiddleware,
+  roleMiddleware("admin"),
+  getComplaintsByStatus
+);
+
+// Complaint Analytics by Priority
+router.get(
+  "/analytics/priority",
+  authMiddleware,
+  roleMiddleware("admin"),
+  getComplaintsByPriority
+);
+
+// Monthly Complaint Trends
+router.get(
+  "/analytics/monthly",
+  authMiddleware,
+  roleMiddleware("admin"),
+  getMonthlyComplaintTrends
+);
+
+// Overall Analytics
+router.get(
+  "/analytics/overview",
+  authMiddleware,
+  roleMiddleware("admin"),
+  getOverallAnalytics
 );
 
 module.exports = router;

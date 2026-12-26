@@ -1,0 +1,218 @@
+import { useEffect, useState } from "react";
+import LogoutButton from "../../components/layout/LogoutButton";
+
+interface Complaint {
+  _id: string;
+  title: string;
+  description: string;
+  category: string;
+  status: string;
+  priority: string;
+  createdAt: string;
+}
+
+const AuthorityDashboard = () => {
+
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch assigned complaints for the authority
+  useEffect(() => {
+    const fetchAssignedComplaints = async () => {
+      try {
+        const token = localStorage.getItem("civoraToken");
+
+        if (!token) {
+          throw new Error("Authentication token not found!");
+        }
+
+        const response = await fetch(
+          "http://localhost:5000/authority/my-complaints",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || "Failed to fetch assigned complaints!"
+          );
+        }
+
+        setComplaints(result.data);
+      } catch (error) {
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Something went wrong!"
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAssignedComplaints();
+  }, []);
+
+  // Function to handle status update for a complaint
+  const handleStatusUpdate = async (
+    complaintId: string,
+    status: string
+  ) => {
+    try {
+      setError("");
+
+      const token = localStorage.getItem("civoraToken");
+
+      if (!token) {
+        throw new Error("Authentication token not found!");
+      }
+
+      const response = await fetch(
+        `http://localhost:5000/authority/my-complaints/${complaintId}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to update complaint status!"
+        );
+      }
+
+      setComplaints((previous) =>
+        previous.map((complaint) =>
+          complaint._id === complaintId
+            ? { ...complaint, status: result.data.status }
+            : complaint
+        )
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong!"
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAF7] p-6">
+      <div className="mx-auto max-w-7xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">
+              Authority Dashboard
+            </h1>
+            <p className="mt-2 text-slate-500">
+              Manage assigned civic complaints and monitor resolution progress.
+            </p>
+          </div>
+
+          <LogoutButton />
+        </div>
+
+        {/* Assigned Complaints */}
+        <div className="mt-10">
+          <h2 className="text-2xl font-bold text-slate-900">
+            Assigned Complaints
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-500">
+            Complaints assigned to your authority account.
+          </p>
+
+          {loading ? (
+            <p className="mt-6 text-slate-500">
+              Loading assigned complaints...
+            </p>
+          ) : error ? (
+            <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+              {error}
+            </p>
+          ) : complaints.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-8 text-center">
+              <p className="font-semibold text-slate-800">
+                No complaints assigned yet.
+              </p>
+              <p className="mt-2 text-sm text-slate-500">
+                Complaints assigned by the admin will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-5">
+              {complaints.map((complaint) => (
+                <div
+                  key={complaint._id}
+                  className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
+                >
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    {complaint.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-600">
+                    {complaint.description}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
+                      {complaint.category}
+                    </span>
+
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">
+                      {complaint.status}
+                    </span>
+
+                    <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-700">
+                      {complaint.priority} Priority
+                    </span>
+                  </div>
+
+                  {/* Update Complaint Status */}
+                  <div className="mt-6 border-t border-slate-100 pt-5">
+                    <h4 className="mb-3 text-sm font-semibold text-slate-800">
+                      Update Complaint Status
+                    </h4>
+
+                    <select
+                      value={complaint.status}
+                      onChange={(e) =>
+                        handleStatusUpdate(complaint._id, e.target.value)
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 sm:w-72"
+                    >
+                      <option value="Under Review">Under Review</option>
+                      <option value="Verified">Verified</option>
+                      <option value="Assigned">Assigned</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Resolved">Resolved</option>
+                    </select>
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default AuthorityDashboard;

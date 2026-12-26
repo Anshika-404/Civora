@@ -1,0 +1,226 @@
+import { useEffect, useState } from "react";
+import LogoutButton from "../../components/layout/LogoutButton";
+import { getMyComplaints, type Complaint } from "../../services/citizenService";
+import { Link } from "react-router-dom";
+
+interface CitizenUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+const CitizenDashboard = () => {
+  const [user, setUser] = useState<CitizenUser | null>(null);
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("civoraUser");
+
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem("civoraUser");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const fetchComplaints = async () => {
+      const token = localStorage.getItem("civoraToken");
+
+      if (!token) {
+        setError("Please log in again.");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await getMyComplaints(token);
+        setComplaints(data);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load complaints."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchComplaints();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#F8FAF7] p-6">
+      <div className="mx-auto max-w-7xl">
+
+        {/* Welcome Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-emerald-700">
+              CITIZEN PORTAL
+            </p>
+
+            <h1 className="mt-2 text-3xl font-bold text-slate-900">
+              Welcome back, {user?.name || "Citizen"}!
+            </h1>
+
+            <p className="mt-2 text-slate-500">
+              Make your community better, together.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/citizen/report"
+              className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            >
+              + Report an Issue
+            </Link>
+
+            <LogoutButton />
+          </div>
+        </div>
+
+        {/* Complaint Statistics */}
+        {loading ? (
+          <p className="mt-8 text-slate-500">
+            Loading your complaints...
+          </p>
+        ) : error ? (
+          <p className="mt-8 rounded-xl bg-red-50 p-4 text-red-600">
+            {error}
+          </p>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                label: "Total Complaints",
+                value: complaints.length,
+              },
+              {
+                label: "In Progress",
+                value: complaints.filter((c) =>
+                  ["Under Review", "Verified", "Assigned", "In Progress"].includes(
+                    c.status
+                  )
+                ).length,
+              },
+              {
+                label: "Resolved",
+                value: complaints.filter((c) =>
+                  ["Resolved", "Closed"].includes(c.status)
+                ).length,
+              },
+              {
+                label: "Reopened",
+                value: complaints.filter((c) => c.status === "Reopened").length,
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
+              >
+                <p className="text-sm font-medium text-slate-500">
+                  {stat.label}
+                </p>
+
+                <h2 className="mt-3 text-3xl font-bold text-emerald-700">
+                  {stat.value}
+                </h2>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* My Complaints */}
+        {!loading && !error && (
+          <div className="mt-10">
+            <div className="mb-5">
+              <h2 className="text-2xl font-bold text-slate-900">
+                My Complaints
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Track the issues you have reported in your community.
+              </p>
+            </div>
+
+            {complaints.length === 0 ? (
+              <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-sm">
+                <p className="font-medium text-slate-700">
+                  No complaints reported yet.
+                </p>
+                <p className="mt-2 text-sm text-slate-500">
+                  Your reported complaints will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {complaints.map((complaint) => (
+                  <div
+                    key={complaint._id}
+                    className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+                  >
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                      <div>
+                        <h3 className="text-lg font-semibold text-slate-900">
+                          {complaint.title}
+                        </h3>
+
+                        <Link
+                          to={`/citizen/complaints/${complaint._id}`}
+                          className="mt-3 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                        >
+                          View Details →
+                        </Link>
+
+                        <p className="mt-1 text-sm text-slate-500">
+                          {complaint.category} · {complaint.priority} Priority
+                        </p>
+
+                        {/* Uploaded Images */}
+                        {complaint.images && complaint.images.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-3">
+                            {complaint.images.map((image, index) => (
+                              <img
+                                key={image}
+                                src={image}
+                                alt={`${complaint.title} - image ${index + 1}`}
+                                className="h-24 w-24 rounded-xl border border-slate-100 object-cover"
+                              />
+                            ))}
+                          </div>
+                        )}
+
+                        <p className="mt-2 text-xs font-medium text-slate-500">
+                          👍 {complaint.upvotes} Upvotes
+                        </p>
+
+                        <p className="mt-2 text-xs text-slate-400">
+                          Reported on{" "}
+                          {new Date(complaint.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      <span className="w-fit rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
+                        {complaint.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+};
+
+export default CitizenDashboard;

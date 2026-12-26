@@ -2,7 +2,6 @@ import Navbar from '../../components/layout/Navbar'
 import AboutSection from '../../components/common/AboutSection'
 import HowItWorks from '../../components/common/HowItWorks'
 import CoreFeatures from "../../components/common/CoreFeatures";
-import ImpactStats from "../../components/common/ImpactStats";
 import Footer from "../../components/common/Footer";
 import MapView from "../../components/common/MapView";
 
@@ -200,7 +199,6 @@ function Home() {
         <CoreFeatures />
         <HowItWorks />
         <MapView />
-        <ImpactStats />
         <Footer />
 
       </div>

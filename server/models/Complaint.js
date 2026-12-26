@@ -84,7 +84,6 @@ priority: {
   default: "Medium",
 },
 
-
 isVerifiedByCitizen: {
   type: Boolean,
   default: false,
@@ -100,7 +99,9 @@ reopenReason: {
   default: null,
 },
 
-});
+},
+  { timestamps: true }
+);
 
 complaintSchema.index({ location: "2dsphere" });
 

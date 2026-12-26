@@ -1,7 +1,55 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { MapPin, ArrowRight } from "lucide-react";
+import { loginUser } from "../../services/authService";
 
 function Login() {
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const user = await loginUser(email, password);
+
+      // Store authentication details
+      localStorage.setItem("civoraToken", user.token);
+
+      localStorage.setItem(
+        "civoraUser",
+        JSON.stringify({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        })
+      );
+
+      // Redirect based on user role
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else if (user.role === "authority") {
+        navigate("/authority/dashboard");
+      } else {
+        navigate("/citizen/dashboard");
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Something went wrong!"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAF7] px-4 py-10">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-100 p-8 sm:p-10">
@@ -27,7 +75,7 @@ function Login() {
         </div>
 
         {/* Login Form */}
-        <form className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-5">
 
           {/* Email */}
           <div>
@@ -37,10 +85,14 @@ function Login() {
             >
               Email Address
             </label>
+
             <input
               id="email"
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
+              required
               className="w-full mt-2 px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition"
             />
           </div>
@@ -53,21 +105,29 @@ function Login() {
             >
               Password
             </label>
+
             <input
               id="password"
               type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
+              required
               className="w-full mt-2 px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition"
             />
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+              {error}
+            </p>
+          )}
+
           {/* Remember Me */}
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2 text-gray-600">
-              <input
-                type="checkbox"
-                className="accent-emerald-700"
-              />
+              <input type="checkbox" className="accent-emerald-700" />
               Remember me
             </label>
 
@@ -82,10 +142,11 @@ function Login() {
           {/* Login Button */}
           <button
             type="submit"
-            className="w-full bg-emerald-700 text-white py-3 rounded-xl font-semibold hover:bg-emerald-800 transition flex items-center justify-center gap-2"
+            disabled={loading}
+            className="w-full bg-emerald-700 text-white py-3 rounded-xl font-semibold hover:bg-emerald-800 transition flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            Log In
-            <ArrowRight size={18} />
+            {loading ? "Logging in..." : "Log In"}
+            {!loading && <ArrowRight size={18} />}
           </button>
         </form>
 
