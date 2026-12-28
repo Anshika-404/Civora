@@ -46,7 +46,7 @@ const features: Feature[] = [
 
 function CoreFeatures() {
   return (
-    <section className="bg-[#f7f8f4] px-6 py-24 md:px-12 lg:px-20">
+    <section id="features" className="bg-[#f7f8f4] px-6 py-24 md:px-12 lg:px-20">
 
       <div className="mx-auto max-w-7xl">
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMap } from "react-leaflet";
 import { LocateFixed } from "lucide-react";
 import L from "leaflet";
+import { Link } from "react-router-dom";
 
 import {
   MapContainer,
@@ -104,32 +105,6 @@ const userLocationIcon = L.divIcon({
   popupAnchor: [0, -42],
 });
 
-const complaintIcon = L.divIcon({
-  className: "custom-map-icon",
-  html: `
-    <div style="
-      width: 42px;
-      height: 42px;
-      background: #F97316;
-      border: 3px solid white;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
-      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 23px;
-      font-weight: bold;
-    ">
-      <span style="transform: rotate(45deg);">!</span>
-    </div>
-  `,
-  iconSize: [42, 42],
-  iconAnchor: [-20, 42],
-  popupAnchor: [0, -42],
-});
-
 const getComplaintIcon = (category: string) => {
   const colors: Record<string, string> = {
     Road: "#F97316",
@@ -215,7 +190,7 @@ function MapView() {
   }, [userLocation]);
 
   return (
-    <section className="bg-[#F8FAF7] px-6 py-20">
+    <section id="map" className="bg-[#F8FAF7] px-6 py-20">
       <div className="mx-auto max-w-6xl">
 
         {/* Section Heading */}
@@ -271,14 +246,15 @@ function MapView() {
                       <p className="mt-2 text-sm text-emerald-700">
                         Category: {complaint.category}
                       </p>
+
                     </div>
                   </Popup>
                 </Marker>
               ))
               }
             </MapContainer>
-             
-             // Map Legend
+
+            {/* Map Legend */}
             <div className="absolute bottom-5 left-5 z-[1000] rounded-2xl border border-emerald-100 bg-white p-4 shadow-lg">
 
               <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">

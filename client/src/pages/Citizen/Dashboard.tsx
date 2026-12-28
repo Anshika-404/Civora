@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import LogoutButton from "../../components/layout/LogoutButton";
 import { getMyComplaints, type Complaint } from "../../services/citizenService";
+import NotificationToast from "../../components/common/NotificationToast";
 import { Link } from "react-router-dom";
+import { io } from "socket.io-client";
 
 interface CitizenUser {
   id: string;
@@ -15,6 +17,7 @@ const CitizenDashboard = () => {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notification, setNotification] = useState<string | null>(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("civoraUser");
@@ -55,6 +58,29 @@ const CitizenDashboard = () => {
     fetchComplaints();
   }, []);
 
+  // Listen for real-time complaint status updates
+  useEffect(() => {
+    const socket = io("http://localhost:5000");
+
+    socket.on(
+      "complaintStatusUpdated",
+      (data: { complaintId: string; status: string; message: string }) => {
+        setComplaints((currentComplaints) =>
+          currentComplaints.map((complaint) =>
+            complaint._id === data.complaintId
+              ? { ...complaint, status: data.status }
+              : complaint
+          )
+        );
+        setNotification(data.message);
+      }
+    );
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#F8FAF7] p-6">
       <div className="mx-auto max-w-7xl">
@@ -76,6 +102,13 @@ const CitizenDashboard = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-600 hover:text-emerald-700"
+            >
+              Home
+            </Link>
+
             <Link
               to="/citizen/report"
               className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
@@ -216,6 +249,13 @@ const CitizenDashboard = () => {
               </div>
             )}
           </div>
+        )}
+
+        {notification && (
+          <NotificationToast
+            message={notification}
+            onClose={() => setNotification(null)}
+          />
         )}
 
       </div>

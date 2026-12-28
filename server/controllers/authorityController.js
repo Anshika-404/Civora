@@ -119,72 +119,81 @@ const assignComplaint = async (req, res) => {
 
 // Get Assigned Complaints for the Logged-in Authority
 const getAssignedComplaints = async (req, res) => {
-  try {
-    const complaints = await Complaint.find({
-      assignedTo: req.user.id,
-    })
-      .populate("reportedBy", "name email")
-      .populate("assignedTo", "name email")
-      .sort({ createdAt: -1 });
+    try {
+        const complaints = await Complaint.find({
+            assignedTo: req.user.id,
+        })
+            .populate("reportedBy", "name email")
+            .populate("assignedTo", "name email")
+            .sort({ createdAt: -1 });
 
-    res.status(200).json({
-      message: "Assigned complaints fetched successfully!",
-      count: complaints.length,
-      data: complaints,
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Failed to fetch assigned complaints!",
-      error: error.message,
-    });
-  }
+        res.status(200).json({
+            message: "Assigned complaints fetched successfully!",
+            count: complaints.length,
+            data: complaints,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch assigned complaints!",
+            error: error.message,
+        });
+    }
 };
 
 // Update Complaint Status for the Logged-in Authority
 const updateAssignedComplaintStatus = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
 
-    const allowedStatuses = [
-      "Under Review",
-      "Verified",
-      "Assigned",
-      "In Progress",
-      "Resolved",
-    ];
+        const allowedStatuses = [
+            "Under Review",
+            "Verified",
+            "Assigned",
+            "In Progress",
+            "Resolved",
+        ];
 
-    if (!allowedStatuses.includes(status)) {
-      return res.status(400).json({
-        message: "Invalid complaint status!",
-      });
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid complaint status!",
+            });
+        }
+
+        const complaint = await Complaint.findOne({
+            _id: id,
+            assignedTo: req.user.id,
+        });
+
+        if (!complaint) {
+            return res.status(404).json({
+                message: "Complaint not found or not assigned to you!",
+            });
+        }
+
+        complaint.status = status;
+
+        await complaint.save();
+
+        // Emit real-time complaint status update
+        const io = req.app.get("io");
+
+        io.emit("complaintStatusUpdated", {
+            complaintId: complaint._id,
+            status: complaint.status,
+            message: `Complaint status changed to ${complaint.status}`,
+        });
+
+        res.status(200).json({
+            message: "Complaint status updated successfully!",
+            data: complaint,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to update complaint status!",
+            error: error.message,
+        });
     }
-
-    const complaint = await Complaint.findOne({
-      _id: id,
-      assignedTo: req.user.id,
-    });
-
-    if (!complaint) {
-      return res.status(404).json({
-        message: "Complaint not found or not assigned to you!",
-      });
-    }
-
-    complaint.status = status;
-
-    await complaint.save();
-
-    res.status(200).json({
-      message: "Complaint status updated successfully!",
-      data: complaint,
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Failed to update complaint status!",
-      error: error.message,
-    });
-  }
 };
 
 module.exports = {

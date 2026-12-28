@@ -13,6 +13,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import ReportComplaint from "./pages/Citizen/ReportComplaint";
 import ComplaintDetails from "./pages/Citizen/ComplaintDetails";
 import Complaints from "./pages/Admin/Complaints";
+import ExploreIssues from "./pages/Citizen/ExploreIssues";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/explore-issues" element={<ExploreIssues />} />
 
       {/* Citizen routes */}
       <Route element={<ProtectedRoute allowedRoles={["citizen"]} />}>

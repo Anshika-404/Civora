@@ -53,9 +53,9 @@ const createComplaint = async (req, res) => {
 
       location: hasLocation
         ? {
-            type: "Point",
-            coordinates: [Number(longitude), Number(latitude)],
-          }
+          type: "Point",
+          coordinates: [Number(longitude), Number(latitude)],
+        }
         : undefined,
     });
 
@@ -285,7 +285,6 @@ const updateComplaint = async (req, res) => {
   }
 };
 
-
 // Delete a complaint
 const deleteComplaint = async (req, res) => {
   try {
@@ -451,6 +450,15 @@ const verifyComplaintResolution = async (req, res) => {
 
     await complaint.save();
 
+    // Emit real-time complaint status update
+    const io = req.app.get("io");
+
+    io.emit("complaintStatusUpdated", {
+      complaintId: complaint._id,
+      status: complaint.status,
+      message: `Complaint status changed to ${complaint.status}`,
+    });
+
     res.status(200).json({
       message: "Complaint resolution verified successfully!",
       data: complaint,
@@ -498,6 +506,15 @@ const reopenComplaint = async (req, res) => {
     complaint.verifiedAt = null;
 
     await complaint.save();
+
+    // Emit real-time complaint status update
+    const io = req.app.get("io");
+
+    io.emit("complaintStatusUpdated", {
+      complaintId: complaint._id,
+      status: complaint.status,
+      message: `Complaint status changed to ${complaint.status}`,
+    });
 
     res.status(200).json({
       message: "Complaint reopened successfully!",

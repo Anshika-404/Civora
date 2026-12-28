@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
 import { useNavigate, useParams } from "react-router-dom";
 import LogoutButton from "../../components/layout/LogoutButton";
 import {
@@ -51,6 +52,28 @@ const ComplaintDetails = () => {
     };
 
     fetchComplaint();
+  }, [id]);
+
+  // Listen for real-time complaint status updates
+  useEffect(() => {
+    const socket = io("http://localhost:5000");
+
+    socket.on(
+      "complaintStatusUpdated",
+      (data: { complaintId: string; status: string }) => {
+        if (data.complaintId === id) {
+          setComplaint((currentComplaint) =>
+            currentComplaint
+              ? { ...currentComplaint, status: data.status }
+              : currentComplaint
+          );
+        }
+      }
+    );
+
+    return () => {
+      socket.disconnect();
+    };
   }, [id]);
 
   const handleVerifyResolution = async () => {
@@ -270,7 +293,7 @@ const ComplaintDetails = () => {
 
         </div>
 
-      
+
         {complaint.status === "Resolved" && (
           <div className="mt-8 rounded-xl border border-emerald-100 bg-emerald-50 p-5">
             <h3 className="text-lg font-semibold text-slate-900">
@@ -291,7 +314,7 @@ const ComplaintDetails = () => {
           </div>
         )}
 
-        
+
         {["Resolved", "Closed"].includes(complaint.status) && (
           <div className="mt-6 rounded-xl border border-amber-100 bg-amber-50 p-5">
             <h3 className="text-lg font-semibold text-slate-900">

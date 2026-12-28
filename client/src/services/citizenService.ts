@@ -7,13 +7,14 @@ export interface Complaint {
   category: string;
   status: string;
   upvotes: number;
+  upvotedBy?: string[];
   priority: string;
   createdAt: string;
   images: string[];
   location?: {
-  type: string;
-  coordinates: [number, number];
-};
+    type: string;
+    coordinates: [number, number];
+  };
 }
 
 interface MyComplaintsResponse {
@@ -161,4 +162,83 @@ export const reopenComplaint = async (
   }
 
   return result;
+};
+
+export const getAllComplaints = async (
+  page = 1, 
+  limit = 10, 
+  search = "",
+  sort = "newest",  
+  category = "",
+  status = ""
+) => {
+  const response = await fetch(
+    `${API_URL}/complaints?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}&sort=${sort}&category=${encodeURIComponent(category)}&status=${encodeURIComponent(status)}`
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to fetch complaints!");
+  }
+
+  return result;
+};
+
+export const toggleComplaintUpvote = async (
+  complaintId: string,
+  token: string
+) => {
+  const response = await fetch(
+    `${API_URL}/complaints/${complaintId}/upvote`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to upvote complaint!");
+  }
+
+  return result;
+};
+
+export const getComplaintComments = async (complaintId: string) => {
+  const response = await fetch(`${API_URL}/comments/${complaintId}`);
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to fetch comments!");
+  }
+
+  return result.data;
+};
+
+export const addComplaintComment = async (
+  complaintId: string,
+  text: string,
+  token: string
+) => {
+  const response = await fetch(`${API_URL}/comments/${complaintId}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ text }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to add comment!");
+  }
+
+  return result.data;
 };

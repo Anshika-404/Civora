@@ -42,7 +42,16 @@ const AdminDashboard = () => {
           </p>
         </div>
 
-        <LogoutButton />
+        <div className="flex items-center gap-3">
+          <Link
+            to="/"
+            className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-600 hover:text-emerald-700"
+          >
+            Home
+          </Link>
+
+          <LogoutButton />
+        </div>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">

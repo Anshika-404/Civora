@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import LogoutButton from "../../components/layout/LogoutButton";
+import { Link } from "react-router-dom";
 
 interface Complaint {
   _id: string;
@@ -114,6 +115,7 @@ const AuthorityDashboard = () => {
       <div className="mx-auto max-w-7xl">
 
         {/* Header */}
+        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">
@@ -124,7 +126,16 @@ const AuthorityDashboard = () => {
             </p>
           </div>
 
-          <LogoutButton />
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-600 hover:text-emerald-700"
+            >
+              Home
+            </Link>
+
+            <LogoutButton />
+          </div>
         </div>
 
         {/* Assigned Complaints */}
