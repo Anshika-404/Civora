@@ -8,6 +8,8 @@ import CitizenDashboard from "./pages/Citizen/Dashboard";
 import AuthorityDashboard from "./pages/Authority/Dashboard";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import Analytics from "./pages/Admin/Analytics";
+import Users from "./pages/Admin/Users";
+import Departments from "./pages/Admin/Departments";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ReportComplaint from "./pages/Citizen/ReportComplaint";
@@ -44,6 +46,8 @@ function App() {
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/analytics" element={<Analytics />} />
         <Route path="/admin/complaints" element={<Complaints />} />
+        <Route path="/admin/users" element={<Users />} />
+        <Route path="/admin/departments" element={<Departments />} />
       </Route>
     </Routes>
   );

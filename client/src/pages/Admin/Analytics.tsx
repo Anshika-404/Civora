@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, BarChart3 } from "lucide-react";
 import { getOverallAnalytics } from "../../services/adminService";
 import type { AnalyticsOverview } from "../../services/adminService";
 
@@ -32,40 +34,58 @@ const Analytics = () => {
 
   const stats = analytics
     ? [
-        {
-          title: "Total Complaints",
-          value: analytics.totalComplaints,
-          description: "All complaints submitted",
-        },
-        {
-          title: "Reported",
-          value: analytics.reported,
-          description: "Awaiting further action",
-        },
-        {
-          title: "Resolved",
-          value: analytics.resolved,
-          description: "Successfully resolved",
-        },
-        {
-          title: "Resolution Rate",
-          value: analytics.resolutionRate,
-          description: "Overall resolution progress",
-        },
-      ]
+      {
+        title: "Total Complaints",
+        value: analytics.totalComplaints,
+        description: "All complaints submitted",
+      },
+      {
+        title: "Reported",
+        value: analytics.reported,
+        description: "Awaiting further action",
+      },
+      {
+        title: "Resolved",
+        value: analytics.resolved,
+        description: "Successfully resolved",
+      },
+      {
+        title: "Resolution Rate",
+        value: analytics.resolutionRate,
+        description: "Overall resolution progress",
+      },
+    ]
     : [];
 
   return (
     <div className="min-h-screen bg-[#F8FAF7] p-6">
       <div className="mx-auto max-w-7xl">
-        <h1 className="text-3xl font-bold text-slate-900">
-          Analytics Dashboard
-        </h1>
+        {/* Header */}
+        <div className="mb-8">
+          <Link
+            to="/admin/dashboard"
+            className="mb-5 inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+          >
+            <ArrowLeft size={16} />
+              Back to Dashboard
+          </Link>
 
-        <p className="mt-2 text-slate-500">
-          Monitor civic complaints, track progress, and explore community
-          insights.
-        </p>
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+              <BarChart3 size={27} />
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+                Analytics Dashboard
+              </h1>
+
+              <p className="mt-1 text-sm text-slate-500 md:text-base">
+                Monitor civic complaints, track progress, and explore community insights.
+              </p>
+            </div>
+          </div>
+        </div>
 
         {loading && (
           <p className="mt-8 text-slate-500">Loading analytics...</p>

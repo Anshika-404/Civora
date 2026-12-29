@@ -32,25 +32,38 @@ const adminSections = [
 const AdminDashboard = () => {
   return (
     <div className="mx-auto max-w-7xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">
-            Admin Dashboard
-          </h1>
-          <p className="mt-2 text-slate-500">
-            Manage Civora and monitor civic activities across the platform.
-          </p>
-        </div>
+      {/* Header */}
+      <div className="relative mb-8 overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-white p-7 shadow-sm sm:p-9">
 
-        <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-600 hover:text-emerald-700"
-          >
-            Home
-          </Link>
+        <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-100/50 blur-3xl" />
 
-          <LogoutButton />
+        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+
+          <div>
+            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-bold tracking-wider text-emerald-800">
+              ADMIN PORTAL
+            </span>
+
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              Admin Dashboard
+            </h1>
+
+            <p className="mt-3 text-base font-medium text-slate-600">
+              Manage Civora and monitor civic activities across the platform.
+            </p>
+          </div>
+
+          <div className="relative flex items-center gap-3">
+            <Link
+              to="/"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-600 hover:text-emerald-700"
+            >
+              Home
+            </Link>
+
+            <LogoutButton />
+          </div>
+
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 const Complaint = require("../models/Complaint");
+const Department = require("../models/Department");
 const findPossibleDuplicates = require("../utils/duplicateDetection");
 
 
@@ -17,6 +18,19 @@ const createComplaint = async (req, res) => {
         message: "Title, description and category are required!",
       });
     }
+
+    // Find the active department matching the complaint category
+const department = await Department.findOne({
+  category: category.trim(),
+  isActive: true,
+});
+
+// Check if a matching department exists
+if (!department) {
+  return res.status(400).json({
+    message: "No active department found for this category!",
+  });
+}
 
     const hasLocation = longitude !== undefined || latitude !== undefined;
 
@@ -47,7 +61,8 @@ const createComplaint = async (req, res) => {
     const newComplaint = await Complaint.create({
       title,
       description,
-      category,
+      category: category.trim(),
+      assignedDepartment: department.name,
       images: imageUrls,
       reportedBy: req.user.id,
 

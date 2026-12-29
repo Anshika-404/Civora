@@ -174,7 +174,7 @@ const getAllComplaints = async (req, res) => {
 // Create a Department
 const createDepartment = async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, category, description } = req.body;
 
     // Validate department name
     if (!name || !name.trim()) {
@@ -185,6 +185,7 @@ const createDepartment = async (req, res) => {
 
     const department = await Department.create({
       name: name.trim(),
+      category: category.trim(),
       description: description || "",
     });
 
@@ -206,7 +207,6 @@ const createDepartment = async (req, res) => {
   }
 };
 
-
 // Get All Departments
 const getAllDepartments = async (req, res) => {
   try {
@@ -223,6 +223,28 @@ const getAllDepartments = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Failed to fetch departments!",
+      error: error.message,
+    });
+  }
+};
+
+// Get Active Departments (For Citizens)
+const getActiveDepartments = async (req, res) => {
+  try {
+    const departments = await Department.find({
+      isActive: true,
+    })
+      .select("name category")
+      .sort({ name: 1 });
+
+    res.status(200).json({
+      message: "Active departments fetched successfully!",
+      count: departments.length,
+      data: departments,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch active departments!",
       error: error.message,
     });
   }
@@ -292,11 +314,17 @@ const assignDepartmentAuthorities = async (req, res) => {
 const updateDepartment = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, description } = req.body;
+    const { name, category, description } = req.body;
 
     if (name !== undefined && !name.trim()) {
       return res.status(400).json({
         message: "Department name cannot be empty!",
+      });
+    }
+
+    if (category !== undefined && !category.trim()) {
+      return res.status(400).json({
+        message: "Department category cannot be empty!",
       });
     }
 
@@ -310,6 +338,10 @@ const updateDepartment = async (req, res) => {
 
     if (name !== undefined) {
       department.name = name.trim();
+    }
+
+    if (category !== undefined) {
+      department.category = category.trim();
     }
 
     if (description !== undefined) {
@@ -586,6 +618,7 @@ module.exports = {
   getAllComplaints,
   createDepartment,
   getAllDepartments,
+  getActiveDepartments,
   assignDepartmentAuthorities,
   updateDepartment,
   deactivateDepartment,

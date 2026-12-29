@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { createComplaint } from "../../services/citizenService";
+import { getActiveDepartments } from "../../services/adminService";
 
 const ReportComplaint = () => {
 
@@ -17,6 +18,46 @@ const ReportComplaint = () => {
 
     const [images, setImages] = useState<File[]>([]);
     const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
+    const [departments, setDepartments] = useState<
+        { _id: string; name: string; category: string }[]
+    >([]);
+
+    const [loadingCategories, setLoadingCategories] = useState(true);
+
+    useEffect(() => {
+        const fetchDepartments = async () => {
+            try {
+                const token = localStorage.getItem("civoraToken");
+
+                if (!token) {
+                    setError("Session expired. Please log in again.");
+                    return;
+                }
+
+                const data = await getActiveDepartments(token);
+                setDepartments(data);
+            } catch (err) {
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : "Failed to fetch complaint categories."
+                );
+            } finally {
+                setLoadingCategories(false);
+            }
+        };
+
+        fetchDepartments();
+    }, []);
+
+    const availableCategories = Array.from(
+        new Set(
+            departments
+                .map((department) => department.category?.trim())
+                .filter((category): category is string => Boolean(category))
+        )
+    );
 
     // Function to detect user's location
     const detectLocation = () => {
@@ -177,18 +218,22 @@ const ReportComplaint = () => {
                             <select
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
+                                disabled={loadingCategories || availableCategories.length === 0}
                                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                             >
                                 <option value="" disabled>
-                                    Select a category
+                                    {loadingCategories
+                                        ? "Loading categories..."
+                                        : availableCategories.length === 0
+                                            ? "No categories available"
+                                            : "Select a category"}
                                 </option>
-                                <option value="Road">Road</option>
-                                <option value="Electricity">Electricity</option>
-                                <option value="Water">Water Supply</option>
-                                <option value="Sanitation">Sanitation</option>
-                                <option value="Garbage">Garbage</option>
-                                <option value="Drainage">Drainage</option>
-                                <option value="Other">Other</option>
+
+                                {availableCategories.map((category) => (
+                                    <option key={category} value={category}>
+                                        {category}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 

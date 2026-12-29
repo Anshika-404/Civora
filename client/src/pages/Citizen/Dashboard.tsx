@@ -86,37 +86,44 @@ const CitizenDashboard = () => {
       <div className="mx-auto max-w-7xl">
 
         {/* Welcome Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-emerald-700">
-              CITIZEN PORTAL
-            </p>
+        <div className="relative mb-8 overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-white p-7 shadow-sm sm:p-9">
 
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">
-              Welcome back, {user?.name || "Citizen"}!
-            </h1>
+          <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-100/50 blur-3xl" />
 
-            <p className="mt-2 text-slate-500">
-              Make your community better, together.
-            </p>
-          </div>
+          <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-600 hover:text-emerald-700"
-            >
-              Home
-            </Link>
+            <div>
+              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-bold tracking-wider text-emerald-800">
+                CITIZEN PORTAL
+              </span>
 
-            <Link
-              to="/citizen/report"
-              className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
-            >
-              + Report an Issue
-            </Link>
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Welcome back, {user?.name || "Citizen"}!
+              </h1>
 
-            <LogoutButton />
+              <p className="mt-3 text-base font-medium text-slate-600">
+                Make your community better, together.
+              </p>
+            </div>
+
+            <div className="relative flex flex-wrap items-center gap-3">
+              <Link
+                to="/"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-600 hover:text-emerald-700"
+              >
+                Home
+              </Link>
+
+              <Link
+                to="/citizen/report"
+                className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
+              >
+                + Report an Issue
+              </Link>
+
+              <LogoutButton />
+            </div>
+
           </div>
         </div>
 

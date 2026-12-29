@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import {
   Camera,
   Users,
@@ -157,10 +159,13 @@ function HowItWorks() {
 
           </div>
 
-          <button className="bg-white text-emerald-800 px-7 py-4 rounded-xl font-semibold flex items-center gap-3 hover:bg-emerald-50 hover:-translate-y-1 transition whitespace-nowrap">
+          <Link
+            to="/register"
+            className="bg-white text-emerald-800 px-7 py-4 rounded-xl font-semibold flex items-center gap-3 hover:bg-emerald-50 hover:-translate-y-1 transition whitespace-nowrap"
+          >
             Get Started
             <ArrowRight size={19} />
-          </button>
+          </Link>
 
         </div>
 

@@ -11,6 +11,7 @@ const {
   getAllComplaints,
   createDepartment,
   getAllDepartments,
+  getActiveDepartments,
   assignDepartmentAuthorities,
   updateDepartment,
   deactivateDepartment,
@@ -68,6 +69,13 @@ router.get(
   authMiddleware,
   roleMiddleware("admin"),
   getAllDepartments
+);
+
+// Get Active Departments (For Citizens)
+router.get(
+  "/departments/active",
+  authMiddleware,
+  getActiveDepartments
 );
 
 // Assign Authorities to a Department

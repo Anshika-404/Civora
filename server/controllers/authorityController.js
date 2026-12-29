@@ -1,4 +1,5 @@
 const Complaint = require("../models/Complaint");
+const Department = require("../models/Department");
 
 // Get Authority Dashboard
 const getAuthorityDashboard = async (req, res) => {
@@ -120,8 +121,25 @@ const assignComplaint = async (req, res) => {
 // Get Assigned Complaints for the Logged-in Authority
 const getAssignedComplaints = async (req, res) => {
     try {
+
+        // Find active departments linked to the logged-in authority
+        const departments = await Department.find({
+            isActive: true,
+            $or: [
+                { head: req.user.id },
+                { authorities: req.user.id },
+            ],
+        }).select("name");
+
+        // Extract department names
+        const departmentNames = departments.map(
+            (department) => department.name
+        );
         const complaints = await Complaint.find({
-            assignedTo: req.user.id,
+            $or: [
+                { assignedTo: req.user.id },
+                { assignedDepartment: { $in: departmentNames } },
+            ],
         })
             .populate("reportedBy", "name email")
             .populate("assignedTo", "name email")

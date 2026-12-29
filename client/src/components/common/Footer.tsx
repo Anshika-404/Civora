@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 
 const footerLinks = {
-  Platform: ["Report an Issue", "Explore Issues", "Community", "How It Works"],
+  Platform: ["Report an Issue", "Explore Issues", "Community"],
   Company: ["About Civora", "Our Mission", "Contact Us"],
 };
 
