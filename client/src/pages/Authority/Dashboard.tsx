@@ -32,7 +32,7 @@ const AuthorityDashboard = () => {
         }
 
         const response = await fetch(
-          "http://localhost:5000/authority/my-complaints",
+         `${import.meta.env.VITE_API_URL}/authority/my-complaints`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -79,7 +79,7 @@ const AuthorityDashboard = () => {
       }
 
       const response = await fetch(
-        `http://localhost:5000/authority/my-complaints/${complaintId}/status`,
+        `${import.meta.env.VITE_API_URL}/authority/my-complaints/${complaintId}/status`,
         {
           method: "PATCH",
           headers: {

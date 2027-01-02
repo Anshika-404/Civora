@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useMap } from "react-leaflet";
 import { LocateFixed } from "lucide-react";
 import L from "leaflet";
-import { Link } from "react-router-dom";
 
 import {
   MapContainer,
@@ -166,7 +165,7 @@ function MapView() {
         const [latitude, longitude] = userLocation;
 
         const response = await fetch(
-          `http://localhost:5000/complaints/nearby?longitude=${longitude}&latitude=${latitude}&maxDistance=5000`
+          `${import.meta.env.VITE_API_URL}/complaints/nearby?longitude=${longitude}&latitude=${latitude}&maxDistance=5000`
         );
 
         const result = await response.json();

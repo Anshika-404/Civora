@@ -6,7 +6,7 @@ import {
     X,
     LogOut,
 } from "lucide-react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate} from "react-router-dom";
 
 
 interface User {
@@ -18,8 +18,6 @@ interface User {
 
 function Navbar() {
     const navigate = useNavigate();
-
-    const location = useLocation();
 
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -54,17 +52,7 @@ function Navbar() {
         setIsMenuOpen(false);
     };
 
-    const handleSectionNavigation = (sectionId: string) => {
-        setIsMenuOpen(false);
 
-        if (location.pathname === "/") {
-            document.getElementById(sectionId)?.scrollIntoView({
-                behavior: "smooth",
-            });
-        } else {
-            navigate("/", { state: { scrollTo: sectionId } });
-        }
-    };
 
     return (
         <nav className="relative border-b border-slate-100 bg-white px-6 py-5 md:px-16">
