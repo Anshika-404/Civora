@@ -146,7 +146,7 @@ function AboutSection() {
 
                   </div>
 
-                  <span className="hidden sm:block text-sm font-semibold text-emerald-700">
+                  <span className="hidden md:block text-sm font-semibold text-emerald-700">
                     0{index + 1}
                   </span>
 

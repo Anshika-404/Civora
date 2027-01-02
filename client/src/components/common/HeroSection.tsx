@@ -16,7 +16,7 @@ function HeroSection({ handleReportIssue }: HeroSectionProps) {
     const navigate = useNavigate();
 
     return (
-        <section id="home" className="px-6 py-20 md:px-16 md:py-28">
+        <section id="home" className="overflow-x-clip px-6 py-20 md:px-16 md:py-28">
             <div className="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
 
                 {/* Left Content */}

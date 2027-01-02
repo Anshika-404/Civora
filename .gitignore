@@ -9,6 +9,10 @@ dist/
 .env.*
 !.env.example
 
+# Local environment files
+.env.local
+.env.*.local
+
 # Logs
 *.log
 

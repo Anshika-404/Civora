@@ -53,7 +53,7 @@ const AdminDashboard = () => {
             </p>
           </div>
 
-          <div className="relative flex items-center gap-3">
+          <div className="relative flex flex-wrap items-center gap-3">
             <Link
               to="/"
               className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-600 hover:text-emerald-700"
@@ -75,7 +75,7 @@ const AdminDashboard = () => {
             <Link
               key={section.title}
               to={section.path}
-              className="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              className="group rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">

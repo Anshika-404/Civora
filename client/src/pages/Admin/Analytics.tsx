@@ -45,9 +45,9 @@ const Analytics = () => {
         description: "Awaiting further action",
       },
       {
-        title: "Resolved",
-        value: analytics.resolved,
-        description: "Successfully resolved",
+        title: "Resolved / Closed",
+        value: analytics.resolved + analytics.closed,
+        description: "Successfully resolved and verified",
       },
       {
         title: "Resolution Rate",
@@ -58,7 +58,7 @@ const Analytics = () => {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#F8FAF7] p-6">
+   <div className="min-h-screen bg-[#F8FAF7] p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="mb-8">
@@ -67,10 +67,10 @@ const Analytics = () => {
             className="mb-5 inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
           >
             <ArrowLeft size={16} />
-              Back to Dashboard
+            Back to Dashboard
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-start gap-3 sm:items-center sm:gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
               <BarChart3 size={27} />
             </div>
@@ -102,7 +102,7 @@ const Analytics = () => {
             {stats.map((stat) => (
               <div
                 key={stat.title}
-                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
+               className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6"
               >
                 <p className="text-sm font-medium text-slate-500">
                   {stat.title}

@@ -44,9 +44,10 @@ const registerUser = async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Registration Error:", error.message);
+
     res.status(500).json({
       message: "Registration failed!",
-      error: error.message,
     });
   }
 };
@@ -55,6 +56,12 @@ const registerUser = async (req, res) => {
 // Login an existing user
 const loginUser = async (req, res) => {
   try {
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        message: "Server configuration error!",
+      });
+    }
     const { email, password } = req.body;
 
     // Check required fields
@@ -104,9 +111,10 @@ const loginUser = async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Login Error:", error.message);
+
     res.status(500).json({
       message: "Login failed!",
-      error: error.message,
     });
   }
 };

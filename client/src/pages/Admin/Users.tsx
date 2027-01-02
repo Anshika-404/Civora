@@ -118,7 +118,7 @@ function Users() {
                         Back to Dashboard
                     </Link>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
                             <UsersIcon size={27} />
                         </div>
@@ -148,7 +148,7 @@ function Users() {
                 ].map((item) => (
                     <div
                         key={item.label}
-                        className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+                       className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-5"
                     >
                         <p className="text-sm text-slate-500">{item.label}</p>
                         <h2 className="mt-2 text-2xl font-bold text-slate-900">
@@ -159,7 +159,7 @@ function Users() {
             </div>
 
             {/* Users Section */}
-            <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6">
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>

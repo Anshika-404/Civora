@@ -255,7 +255,7 @@ function MapView() {
             </MapContainer>
 
             {/* Map Legend */}
-            <div className="absolute bottom-5 left-5 z-[1000] rounded-2xl border border-emerald-100 bg-white p-4 shadow-lg">
+            <div className="absolute bottom-3 left-3 z-[1000] rounded-2xl border border-emerald-100 bg-white p-3 shadow-lg sm:bottom-5 sm:left-5 sm:p-4">
 
               <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
                 Map Legend

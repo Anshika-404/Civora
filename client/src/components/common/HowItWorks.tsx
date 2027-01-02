@@ -1,12 +1,10 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import {
   Camera,
   Users,
   CheckCircle2,
   ArrowRight,
-  MapPin,
-  ThumbsUp,
   ShieldCheck,
 } from 'lucide-react'
 
@@ -41,6 +39,35 @@ const steps = [
 ]
 
 function HowItWorks() {
+
+  const navigate = useNavigate();
+
+  const handleGetStarted = () => {
+    const token = localStorage.getItem("civoraToken");
+    const storedUser = localStorage.getItem("civoraUser");
+
+    if (!token || !storedUser) {
+      navigate("/register");
+      return;
+    }
+
+    try {
+      const user = JSON.parse(storedUser);
+
+      if (user.role === "citizen") {
+        navigate("/citizen/dashboard");
+      } else if (user.role === "authority") {
+        navigate("/authority/dashboard");
+      } else if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/register");
+      }
+    } catch {
+      navigate("/register");
+    }
+  };
+
   return (
     <section
       id="how-it-works"
@@ -139,7 +166,7 @@ function HowItWorks() {
         </div>
 
         {/* Bottom Banner */}
-        <div className="mt-12 bg-emerald-800 rounded-[2rem] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="mt-12 bg-emerald-800 rounded-[2rem] p-8 md:p-12 flex flex-col lg:flex-row items-center lg:justify-between gap-8">
 
           <div className="flex items-center gap-5">
 
@@ -159,13 +186,13 @@ function HowItWorks() {
 
           </div>
 
-          <Link
-            to="/register"
+          <button
+            onClick={handleGetStarted}
             className="bg-white text-emerald-800 px-7 py-4 rounded-xl font-semibold flex items-center gap-3 hover:bg-emerald-50 hover:-translate-y-1 transition whitespace-nowrap"
           >
             Get Started
             <ArrowRight size={19} />
-          </Link>
+          </button>
 
         </div>
 

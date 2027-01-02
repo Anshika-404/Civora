@@ -174,7 +174,7 @@ const Complaints = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAF7] p-6">
+       <div className="min-h-screen bg-[#F8FAF7] p-4 sm:p-6">
             <div className="mx-auto max-w-7xl">
                 {/* Header */}
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
@@ -187,7 +187,7 @@ const Complaints = () => {
                             Back to Dashboard
                         </Link>
 
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
                                 <FileText size={27} />
                             </div>
@@ -254,7 +254,12 @@ const Complaints = () => {
                             <option value="All">All Statuses</option>
                             <option value="Reported">Reported</option>
                             <option value="Under Review">Under Review</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="In Progress">In Progress</option>
                             <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                            <option value="Reopened">Reopened</option>
                         </select>
                     </div>
 
@@ -300,11 +305,11 @@ const Complaints = () => {
                         {currentComplaints.map((complaint) => (
                             <div
                                 key={complaint._id}
-                                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
+                                className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6"
                             >
                                 <div className="flex flex-col justify-between gap-4 sm:flex-row">
                                     <div>
-                                        <h2 className="text-xl font-semibold text-slate-900">
+                                        <h2 className="break-words text-xl font-semibold text-slate-900">
                                             {complaint.title}
                                         </h2>
 

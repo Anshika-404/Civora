@@ -28,3 +28,25 @@ export const loginUser = async (email: string, password: string) => {
 
   return result.data;
 };
+
+export const registerUser = async (
+  name: string,
+  email: string,
+  password: string
+) => {
+  const response = await fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ name, email, password }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Registration failed!");
+  }
+
+  return result;
+};

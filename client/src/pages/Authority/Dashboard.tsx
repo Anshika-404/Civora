@@ -17,6 +17,9 @@ const AuthorityDashboard = () => {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [updateError, setUpdateError] = useState("");
+
+  const [updatingComplaintId, setUpdatingComplaintId] = useState<string | null>(null);
 
   // Fetch assigned complaints for the authority
   useEffect(() => {
@@ -66,7 +69,8 @@ const AuthorityDashboard = () => {
     status: string
   ) => {
     try {
-      setError("");
+      setUpdatingComplaintId(complaintId);
+      setUpdateError("");
 
       const token = localStorage.getItem("civoraToken");
 
@@ -102,11 +106,14 @@ const AuthorityDashboard = () => {
         )
       );
     } catch (error) {
-      setError(
+      setUpdateError(
         error instanceof Error
           ? error.message
           : "Something went wrong!"
       );
+    }
+    finally {
+      setUpdatingComplaintId(null);
     }
   };
 
@@ -135,7 +142,7 @@ const AuthorityDashboard = () => {
               </p>
             </div>
 
-            <div className="relative flex items-center gap-3">
+            <div className="relative flex flex-wrap items-center gap-3">
               <Link
                 to="/"
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-600 hover:text-emerald-700"
@@ -180,9 +187,9 @@ const AuthorityDashboard = () => {
               {complaints.map((complaint) => (
                 <div
                   key={complaint._id}
-                  className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
+                  className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6"
                 >
-                  <h3 className="text-lg font-semibold text-slate-900">
+                  <h3 className="break-words text-lg font-semibold text-slate-900">
                     {complaint.title}
                   </h3>
 
@@ -206,6 +213,13 @@ const AuthorityDashboard = () => {
 
                   {/* Update Complaint Status */}
                   <div className="mt-6 border-t border-slate-100 pt-5">
+
+                    {updateError && (
+                      <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                        {updateError}
+                      </p>
+                    )}
+
                     <h4 className="mb-3 text-sm font-semibold text-slate-800">
                       Update Complaint Status
                     </h4>
@@ -215,8 +229,16 @@ const AuthorityDashboard = () => {
                       onChange={(e) =>
                         handleStatusUpdate(complaint._id, e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 sm:w-72"
+                      disabled={updatingComplaintId === complaint._id}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 sm:w-72 disabled:cursor-not-allowed disabled:opacity-60"
                     >
+
+                      {updatingComplaintId === complaint._id && (
+                        <p className="mt-2 text-xs text-emerald-700">
+                          Updating status...
+                        </p>
+                      )}
+
                       <option value="Under Review">Under Review</option>
                       <option value="Verified">Verified</option>
                       <option value="Assigned">Assigned</option>

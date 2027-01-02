@@ -59,14 +59,14 @@ function Footer() {
             </h3>
 
             <div className="space-y-4 text-sm text-gray-300">
-              <p className="flex items-center gap-3">
-                <MapPin size={18} />
-                Building Better Communities
+              <p className="flex items-start gap-3">
+                <MapPin size={18} className="shrink-0 mt-0.5" />
+                <span>Building Better Communities</span>
               </p>
 
-              <p className="flex items-center gap-3">
-                <Mail size={18} />
-                Connect with Civora
+              <p className="flex items-start gap-3">
+                <Mail size={18} className="shrink-0 mt-0.5" />
+                <span>Connect with Civora</span>
               </p>
             </div>
 

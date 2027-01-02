@@ -39,6 +39,7 @@ const handleUpload = (req, res, next) => {
 router.post(
   "/",
   authMiddleware,
+  roleMiddleware("citizen"),
   handleUpload,
   createComplaint
 );

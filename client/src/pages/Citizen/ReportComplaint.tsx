@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { createComplaint } from "../../services/citizenService";
 import { getActiveDepartments } from "../../services/adminService";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 const ReportComplaint = () => {
 
@@ -162,10 +164,15 @@ const ReportComplaint = () => {
         <div className="min-h-screen bg-[#F8FAF7] p-6">
             <div className="mx-auto max-w-3xl">
 
+                <Link
+                    to="/citizen/dashboard"
+                    className="mb-5 inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                >
+                    <ArrowLeft size={16} />
+                    Back to Dashboard
+                </Link>
+
                 <div className="mb-8">
-                    <p className="text-sm font-semibold text-emerald-700">
-                        CITIZEN PORTAL
-                    </p>
 
                     <h1 className="mt-2 text-3xl font-bold text-slate-900">
                         Report a Complaint

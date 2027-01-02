@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import LogoutButton from "../../components/layout/LogoutButton";
-import { getMyComplaints, type Complaint } from "../../services/citizenService";
+import {
+  getMyComplaints,
+  updateComplaint,
+  type Complaint
+} from "../../services/citizenService";
 import NotificationToast from "../../components/common/NotificationToast";
 import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
@@ -18,6 +22,10 @@ const CitizenDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notification, setNotification] = useState<string | null>(null);
+  const [editingComplaintId, setEditingComplaintId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("civoraUser");
@@ -80,6 +88,61 @@ const CitizenDashboard = () => {
       socket.disconnect();
     };
   }, []);
+
+  // Open complaint for editing
+  const handleEdit = (complaint: Complaint) => {
+    setEditingComplaintId(complaint._id);
+    setEditTitle(complaint.title);
+    setEditDescription(complaint.description);
+  };
+
+  // Save updated complaint
+  const handleSaveEdit = async (complaintId: string) => {
+    const token = localStorage.getItem("civoraToken");
+
+    if (!token) {
+      setError("Please log in again.");
+      return;
+    }
+
+    if (!editTitle.trim() || !editDescription.trim()) {
+      setError("Title and description cannot be empty!");
+      return;
+    }
+
+    try {
+      setSavingEdit(true);
+      setError("");
+
+      const updatedComplaint = await updateComplaint(
+        complaintId,
+        {
+          title: editTitle.trim(),
+          description: editDescription.trim(),
+        },
+        token
+      );
+
+      setComplaints((currentComplaints) =>
+        currentComplaints.map((complaint) =>
+          complaint._id === complaintId
+            ? { ...complaint, ...updatedComplaint }
+            : complaint
+        )
+      );
+
+      setEditingComplaintId(null);
+      setNotification("Complaint updated successfully!");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to update complaint."
+      );
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#F8FAF7] p-6">
@@ -206,18 +269,73 @@ const CitizenDashboard = () => {
                     key={complaint._id}
                     className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
                   >
-                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div>
-                        <h3 className="text-lg font-semibold text-slate-900">
-                          {complaint.title}
-                        </h3>
+                        {editingComplaintId === complaint._id ? (
+                          <div className="mt-3 w-full space-y-3">
+                            <input
+                              type="text"
+                              value={editTitle}
+                              onChange={(e) => setEditTitle(e.target.value)}
+                              placeholder="Complaint title"
+                              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                            />
+
+                            <textarea
+                              value={editDescription}
+                              onChange={(e) => setEditDescription(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Escape") {
+                                  setEditingComplaintId(null);
+                                }
+                              }}
+                              placeholder="Complaint description"
+                              rows={3}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                            />
+
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={savingEdit}
+                                onClick={() => handleSaveEdit(complaint._id)}
+                                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800 disabled:opacity-50"
+                              >
+                                {savingEdit ? "Saving..." : "Save Changes"}
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={savingEdit}
+                                onClick={() => setEditingComplaintId(null)}
+                                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <h3 className="text-lg font-semibold text-slate-900">
+                            {complaint.title}
+                          </h3>
+                        )}
 
                         <Link
                           to={`/citizen/complaints/${complaint._id}`}
                           className="mt-3 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-800"
                         >
-                          View Details →
+                        View Details
                         </Link>
+
+                        {editingComplaintId !== complaint._id && (
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(complaint)}
+                            className="ml-3 mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-emerald-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50"
+                          >
+                            Edit Complaint
+                          </button>
+                        )}
 
                         <p className="mt-1 text-sm text-slate-500">
                           {complaint.category} · {complaint.priority} Priority

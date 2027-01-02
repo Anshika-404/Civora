@@ -276,7 +276,7 @@ function Departments() {
                         Back to Dashboard
                     </Link>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
                             <Building2 size={27} />
                         </div>
@@ -297,7 +297,7 @@ function Departments() {
             </div>
 
             {/* Department List */}
-            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6">
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
@@ -618,7 +618,7 @@ function Departments() {
                         {departments.map((department) => (
                             <div
                                 key={department._id}
-                                className="flex h-full min-h-[340px] flex-col rounded-xl border border-slate-100 p-5 transition hover:border-emerald-200 hover:shadow-md"
+                                className="flex h-full min-h-[340px] flex-col rounded-xl border border-slate-100 p-4 transition hover:border-emerald-200 hover:shadow-md sm:p-5"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">

@@ -242,3 +242,32 @@ export const addComplaintComment = async (
 
   return result.data;
 };
+
+export const updateComplaint = async (
+  complaintId: string,
+  complaint: {
+    title: string;
+    description: string;
+  },
+  token: string
+) => {
+  const response = await fetch(
+    `${API_URL}/complaints/${complaintId}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(complaint),
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to update complaint!");
+  }
+
+  return result.data;
+};

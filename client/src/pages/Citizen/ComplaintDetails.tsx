@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useNavigate, useParams } from "react-router-dom";
 import LogoutButton from "../../components/layout/LogoutButton";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import {
   getComplaintById,
   verifyComplaintResolution,
@@ -342,12 +344,14 @@ const ComplaintDetails = () => {
             </button>
           </div>
         )}
-        <button
-          onClick={() => navigate("/citizen/dashboard")}
-          className="mt-6 rounded-xl border border-slate-200 bg-white px-5 py-3 font-medium text-slate-700 transition hover:bg-slate-50"
+
+        <Link
+          to="/citizen/dashboard"
+          className="mt-5 inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
         >
-          ← Back to Dashboard
-        </button>
+          <ArrowLeft size={16} />
+          Back to Dashboard
+        </Link>
 
       </div>
     </div>

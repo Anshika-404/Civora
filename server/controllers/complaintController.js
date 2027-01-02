@@ -20,17 +20,17 @@ const createComplaint = async (req, res) => {
     }
 
     // Find the active department matching the complaint category
-const department = await Department.findOne({
-  category: category.trim(),
-  isActive: true,
-});
+    const department = await Department.findOne({
+      category: category.trim(),
+      isActive: true,
+    });
 
-// Check if a matching department exists
-if (!department) {
-  return res.status(400).json({
-    message: "No active department found for this category!",
-  });
-}
+    // Check if a matching department exists
+    if (!department) {
+      return res.status(400).json({
+        message: "No active department found for this category!",
+      });
+    }
 
     const hasLocation = longitude !== undefined || latitude !== undefined;
 
@@ -115,6 +115,12 @@ const getDuplicateComplaints = async (req, res) => {
       data: duplicates,
     });
   } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid complaint ID!",
+      });
+    }
+
     res.status(500).json({
       message: "Failed to fetch duplicate complaints!",
       error: error.message,
@@ -271,10 +277,41 @@ const updateComplaint = async (req, res) => {
       });
     }
 
+    // Allow only specific fields to be updated
+    const { title, description } = req.body;
+
+    const updateData = {};
+
+    if (title !== undefined) {
+      if (typeof title !== "string" || !title.trim()) {
+        return res.status(400).json({
+          message: "Title cannot be empty!",
+        });
+      }
+
+      updateData.title = title.trim();
+    }
+
+    if (description !== undefined) {
+      if (typeof description !== "string" || !description.trim()) {
+        return res.status(400).json({
+          message: "Description cannot be empty!",
+        });
+      }
+
+      updateData.description = description.trim();
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        message: "No valid fields provided for update!",
+      });
+    }
+
     // Update complaint
     const updatedComplaint = await Complaint.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       {
         returnDocument: "after",
         runValidators: true,
@@ -378,6 +415,12 @@ const toggleUpvote = async (req, res) => {
       upvotedBy: complaint.upvotedBy,
     });
   } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid complaint ID!",
+      });
+    }
+
     res.status(500).json({
       message: "Failed to toggle upvote!",
       error: error.message,
@@ -479,6 +522,12 @@ const verifyComplaintResolution = async (req, res) => {
       data: complaint,
     });
   } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid complaint ID!",
+      });
+    }
+
     res.status(500).json({
       message: "Failed to verify complaint resolution!",
       error: error.message,
@@ -536,6 +585,12 @@ const reopenComplaint = async (req, res) => {
       data: complaint,
     });
   } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid complaint ID!",
+      });
+    }
+
     res.status(500).json({
       message: "Failed to reopen complaint!",
       error: error.message,

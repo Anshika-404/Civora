@@ -1,3 +1,5 @@
+const mongoose = require("mongoose");
+
 const User = require("../models/User");
 const Complaint = require("../models/Complaint");
 const Department = require("../models/Department");
@@ -185,7 +187,7 @@ const createDepartment = async (req, res) => {
 
     const department = await Department.create({
       name: name.trim(),
-      category: category.trim(),
+      category: category?.trim() || "",
       description: description || "",
     });
 
@@ -254,7 +256,13 @@ const getActiveDepartments = async (req, res) => {
 const assignDepartmentAuthorities = async (req, res) => {
   try {
     const { id } = req.params;
-    const { head, authorities } = req.body;
+    const { head, authorities } = req.body || {};
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid department ID!",
+      });
+    }
 
     const department = await Department.findById(id);
 
@@ -277,6 +285,16 @@ const assignDepartmentAuthorities = async (req, res) => {
     }
 
     const uniqueIds = [...new Set(authorityIds)];
+
+    const invalidIds = uniqueIds.some(
+      (authorityId) => !mongoose.Types.ObjectId.isValid(authorityId)
+    );
+
+    if (invalidIds) {
+      return res.status(400).json({
+        message: "One or more authority IDs are invalid!",
+      });
+    }
 
     const validAuthorities = await User.find({
       _id: { $in: uniqueIds },
@@ -314,7 +332,13 @@ const assignDepartmentAuthorities = async (req, res) => {
 const updateDepartment = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, category, description } = req.body;
+    const { name, category, description } = req.body || {};
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid department ID!",
+      });
+    }
 
     if (name !== undefined && !name.trim()) {
       return res.status(400).json({
